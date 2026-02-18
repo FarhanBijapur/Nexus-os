@@ -1,72 +1,201 @@
 # Nexus OS
 
-[![Python](https://img.shields.io/badge/python-3.8%2B-blue)](https://www.python.org/) [![License: TODO](https://img.shields.io/badge/license-ADD--LICENSE-lightgrey)]
+![Python](https://img.shields.io/badge/python-3.8%2B-blue)
+![Architecture](https://img.shields.io/badge/architecture-multi--agent-green)
+![Status](https://img.shields.io/badge/status-active-success)
+![License](https://img.shields.io/badge/license-OpenSource-lightgrey)
 
-Concise summary
---------------
-Nexus OS is a compact, resume-ready demo implementing a modular multi-agent orchestration pattern around LLMs. It combines a CLI runner, a small Streamlit UI, a FAISS-based memory store, and unit tests to demonstrate architecture, engineering, and integration skills.
+## Overview
 
-Table of contents
-- Features
-- Repository layout
-- Quick start
-- Run & test
-- Resume-ready summary
-- Publishing checklist
+Nexus OS is a modular multi-agent orchestration framework built around Large Language Models (LLMs). It demonstrates how independent agents, persistent memory, and orchestration logic can be combined into a unified intelligent system.
 
-Features
-- Modular agent pattern: `agents/` + `orchestrator` separation of concerns.
-- LLM integration: centralized client abstraction in `core/`.
-- Memory persistence: local FAISS vector store for context and retrieval (`memory/`).
-- Lightweight UI: optional Streamlit app in `frontend/` for demos.
-- Tests: basic unit tests covering orchestrator and vector store in `tests/`.
+The project focuses on clean architecture, modularity, and real-world engineering patterns used in modern AI systems.
 
-Repository layout
-- `agents/` — agent interfaces and implementations.
-- `core/` — LLM client and shared utilities.
-- `memory/` — vector store and FAISS index (for demo use).
-- `frontend/` — Streamlit demo app.
-- `tests/` — unit tests.
-- `main.py` — CLI entrypoint for quick demonstrations.
+It includes:
 
-Quick start
------------
-1. Create and activate a virtual environment (recommended):
+- Multi-agent orchestration engine  
+- Persistent vector memory using FAISS  
+- Centralized LLM client abstraction  
+- Command-line interface  
+- Optional Streamlit web interface  
+- Unit-tested core components  
 
-```powershell
+---
+
+## Architecture
+
+Core components:
+
+User Input
+↓
+Orchestrator
+↓
+Agent Layer
+↓
+Memory Layer (FAISS)
+↓
+LLM Client
+↓
+Response Output
+
+
+Each component is isolated, replaceable, and scalable.
+
+---
+
+## Features
+
+### Multi-Agent Architecture
+
+- Clean separation between orchestrator and agents  
+- Supports adding specialized agents easily  
+
+### Persistent Memory
+
+- FAISS vector database for semantic storage and retrieval  
+- Enables contextual awareness across interactions  
+
+### Modular LLM Integration
+
+- Centralized client abstraction  
+- Easily switch between LLM providers  
+
+### CLI Interface
+
+- Lightweight and fast execution  
+- Ideal for development and testing  
+
+### Web Interface
+
+- Streamlit frontend for interactive demonstration  
+- Visualizes agent interactions  
+
+### Tested Core Logic
+
+- Unit tests for orchestration and memory systems  
+- Ensures reliability and correctness  
+
+---
+
+## Repository Structure
+
+Nexus-os/
+│
+├── agents/
+├── core/
+├── memory/
+├── frontend/
+├── tests/
+├── main.py
+├── requirements.txt
+└── README.md
+
+
+---
+
+## Installation
+
+### 1. Clone repository
+
+git clone https://github.com/FarhanBijapur/Nexus-os.git
+cd Nexus-os
+
+
+### 2. Create virtual environment
+
+Windows:
+
 python -m venv .venv
-.\.venv\Scripts\Activate
-```
+.venv\Scripts\activate
 
-2. Install dependencies:
 
-```powershell
+Linux / Mac:
+
+python -m venv .venv
+source .venv/bin/activate
+
+
+### 3. Install dependencies
+
 pip install -r requirements.txt
-```
 
-3. Add runtime secrets (do NOT commit these). Create a `.env` file in the project root with the keys your environment requires, for example:
 
-```text
-GROQ_API_KEY=your_groq_api_key_here
-```
+---
 
-Run & test
----------
-- CLI demo:
+## Environment Setup
 
-```powershell
+Create a `.env` file in the root directory:
+
+GROQ_API_KEY=your_api_key_here
+
+
+Do not commit this file.
+
+---
+
+## Usage
+
+### Run CLI
+
 python main.py
-```
 
-- Web UI (optional):
 
-```powershell
-pip install streamlit
+---
+
+### Run Web Interface
+
 streamlit run frontend/app.py
-```
 
-- Run tests:
 
-```powershell
-pytest -q
-```
+---
+
+### Run Tests
+
+pytest
+
+
+---
+
+## Example Use Cases
+
+- Multi-agent orchestration experiments  
+- AI system architecture demonstrations  
+- Resume and portfolio project  
+- Research prototyping  
+- Educational purposes  
+
+---
+
+## Engineering Highlights
+
+This project demonstrates:
+
+- Multi-agent system design  
+- Vector database integration  
+- Modular architecture  
+- Abstraction layers  
+- Memory-augmented LLM systems  
+- Production-style project structure  
+
+---
+
+## Future Improvements
+
+- Long-term persistent memory  
+- Additional specialized agents  
+- Async orchestration support  
+- Docker deployment  
+- REST API interface  
+
+---
+
+## License
+
+Open Source
+
+---
+
+## Author
+
+Farhan Bijapur  
+https://github.com/FarhanBijapur
