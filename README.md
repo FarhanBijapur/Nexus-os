@@ -124,6 +124,8 @@ Linux / Mac:
 python -m venv .venv
 source .venv/bin/activate
 
+source .venv/bin/activate
+
 
 Install dependencies:
 
