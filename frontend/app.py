@@ -59,36 +59,20 @@ if "analysis" not in st.session_state:
 if "tool_output" not in st.session_state:
     st.session_state.tool_output = ""
 
-# theme state for light/dark toggle
-if "dark_mode" not in st.session_state:
-    st.session_state.dark_mode = True
-
 # track application start time for uptime metric
 if "start_time" not in st.session_state:
     st.session_state.start_time = time.time()
 
 # simple toggle function
 
-def _toggle_theme():
-    st.session_state.dark_mode = not st.session_state.dark_mode
-    st.experimental_rerun()
-
 # ---------------- CSS ----------------
-# compute theme colors based on session state
-if st.session_state.get("dark_mode", True):
-    accent = "#00ff9f"        # neon teal
-    accent2 = "#00c6a1"       # softer secondary
-    bg = "#0b0d17"            # deep navy
-    card = "rgba(10,10,20,0.85)"  # darker card backdrop
-    text = "#e0e0e0"          # light grey text
-    textmuted = "#6a6a7a"     # muted grey
-else:
-    accent = "#005f73"
-    accent2 = "#0a9396"
-    bg = "#f4f4f8"
-    card = "rgba(255,255,255,0.85)"
-    text = "#0a0a0a"
-    textmuted = "#555555"
+# fixed dark theme (remove light/dark toggle — app is dark-only)
+accent = "#00ff9f"        # neon teal
+accent2 = "#00c6a1"       # softer secondary
+bg = "#0b0d17"            # deep navy
+card = "rgba(10,10,20,0.85)"  # darker card backdrop
+text = "#e0e0e0"          # light grey text
+textmuted = "#6a6a7a"     # muted grey
 
 st.markdown(f"""
 <style>
@@ -442,9 +426,8 @@ with col_head:
 """, unsafe_allow_html=True)
     st.markdown('<div class="subtitle">Autonomous Multi-Agent Intelligence System</div>', unsafe_allow_html=True)
 with col_toggle:
-    # button uses emoji to indicate light/dark
-    if st.button("🌓", key="theme_btn"):
-        _toggle_theme()
+    # theme toggle removed — dark theme enforced
+    st.markdown("<div style='text-align:center;color:var(--text-muted);font-size:12px;'></div>", unsafe_allow_html=True)
 
 # ---------------- INPUT ----------------
 # mission directive input area

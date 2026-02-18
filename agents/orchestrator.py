@@ -7,13 +7,19 @@ from __future__ import annotations
 import json
 import time
 import re
+import logging
 from typing import Any, Dict, List, Tuple
 
 from agents.base_agent import BaseAgent
 from agents.research_agent import ResearchAgent
+from agents.planner_agent import PlannerAgent
+from agents.memory_agent import MemoryAgent
+from agents.tool_agent import ToolAgent
 from core.llm import generate_response
 from memory.vector_store import VectorMemory
 from utils.tools import run_tool
+
+logger = logging.getLogger(__name__)
 
 
 class OrchestratorAgent(BaseAgent):
@@ -26,7 +32,87 @@ class OrchestratorAgent(BaseAgent):
         )
 
         self.research_agent = ResearchAgent()
+        # preserve existing raw memory instance for backward compatibility
         self.memory = VectorMemory()
+
+        # new agent components (wrap existing memory instance)
+        self.planner = PlannerAgent()
+        self.memory_agent = MemoryAgent(store=self.memory)
+        self.tool_agent = ToolAgent()
+
+        logger.info("Orchestrator initialized with PlannerAgent, MemoryAgent, ToolAgent")
+
+    def run(self, task: str) -> Dict[str, Any]:
+        """High-level orchestration flow that coordinates planner, memory and tools.
+
+        Returns a structured result including the plan, execution result, timing
+        information, and the context that was used. This method integrates
+        MemoryAgent retrieval with context injection into the LLM planning prompt.
+        """
+        logger.info("Orchestration started for task: %s", task)
+        overall_start = time.perf_counter()
+
+        # Step 2: memory retrieval with fallback
+        mem_start = time.perf_counter()
+        context_list = self.memory_agent.retrieve(task, k=3)
+        mem_time = time.perf_counter() - mem_start
+        logger.info("Retrieved %d memories", len(context_list))
+        logger.info("Memory retrieval completed in %.4f seconds", mem_time)
+
+        # Step 3: planning with context injection
+        plan_start = time.perf_counter()
+        
+        # Build context block for the prompt
+        if context_list:
+            context_block = "\n\n".join(context_list)
+            augmented_task = f"""
+You are an autonomous agent with access to previous interaction memory.
+
+Relevant previous context:
+{context_block}
+
+Current task:
+{task}
+
+Use the previous context if relevant when generating your plan and response.
+"""
+        else:
+            augmented_task = task
+        
+        plan = self.planner.plan(augmented_task)
+        plan_time = time.perf_counter() - plan_start
+        logger.info("Planning completed in %.4f seconds", plan_time)
+
+        # Step 4: execution
+        exec_start = time.perf_counter()
+        result = self.tool_agent.execute(plan)
+        exec_time = time.perf_counter() - exec_start
+        logger.info("Execution completed in %.4f seconds", exec_time)
+
+        # Step 5: store result using MemoryAgent only
+        try:
+            self.memory_agent.store(f"Task: {task}\nPlan: {plan}\nResult: {result}")
+        except Exception:
+            logger.exception("Failed to store orchestration result in memory")
+
+        total_time = time.perf_counter() - overall_start
+
+        timings = {
+            "memory_retrieval": mem_time,
+            "planning": plan_time,
+            "execution": exec_time,
+            "total": total_time,
+        }
+
+        logger.info("Orchestration finished in %.4f seconds", total_time)
+
+        return {
+            "task": task,
+            "context_used": context_list,
+            "plan": plan,
+            "result": result,
+            "timings": timings,
+        }
 
     # =====================================================
     # EXECUTION WITH TRACE
@@ -53,7 +139,7 @@ class OrchestratorAgent(BaseAgent):
         emit(f"Execution plan created: {len(analysis.get('execution_plan', []))} steps.")
 
         emit("Querying semantic memory.")
-        memories = self.memory.retrieve(task)
+        memories = self.memory_agent.retrieve(task, k=3)
         emit(f"Retrieved {len(memories)} memories.")
 
         emit("Executing reasoning pipeline.")
@@ -132,9 +218,16 @@ Task:
         analysis: Dict[str, Any]
     ) -> Tuple[str, str]:  # (result, tool_output)
 
-        memories = self.memory.retrieve(task)
+        # Use the upgraded memory_agent which includes recent-memory fallback
+        memories = self.memory_agent.retrieve(task, k=5)
 
-        memory_context = "\n".join(memories)
+        # Format memory context with headers and fallback when empty
+        if memories:
+            memory_context = "## Previous Interactions:\n" + "\n---\n".join(
+                f"{mem[:500]}" for mem in memories if mem.strip()
+            )
+        else:
+            memory_context = "(No prior memories available; this is a fresh context.)"
 
         research_data = ""
 
