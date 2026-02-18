@@ -1,0 +1,10 @@
+groq>=0.11.0
+python-dotenv>=1.0.0
+wikipedia>=1.4.0
+faiss-cpu>=1.7.4
+sentence-transformers>=2.2.2
+numpy>=1.23.0
+streamlit>=1.32.0
+streamlit-agraph>=0.0.45  # optional but used by the UI (latest published)
+pytest>=7.0.0            # for running the test suite
+
